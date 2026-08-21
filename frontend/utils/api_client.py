@@ -1,9 +1,20 @@
+import os
 import time
 import requests
 import streamlit as st
 from typing import Optional
 
-BASE_URL = "http://localhost:8000/api/v1"
+
+def _get_base_url() -> str:
+    base_url = os.getenv("NEURAL_FORGE_API_URL", "http://localhost:8000")
+    try:
+        base_url = st.secrets.get("NEURAL_FORGE_API_URL", base_url)
+    except Exception:
+        pass
+    return base_url.rstrip("/") + "/api/v1"
+
+
+BASE_URL = _get_base_url()
 MAX_RETRIES = 3
 
 
