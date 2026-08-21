@@ -6,9 +6,12 @@ from typing import Optional
 
 
 def _get_base_url() -> str:
-    base_url = os.getenv("NEURAL_FORGE_API_URL", "http://localhost:8000")
+    base_url = os.getenv("NEURAL_FORGE_API_URL", os.getenv("API_URL", "http://localhost:8000"))
     try:
-        base_url = st.secrets.get("NEURAL_FORGE_API_URL", base_url)
+        base_url = st.secrets.get("NEURAL_FORGE_API_URL", st.secrets.get("API_URL", base_url))
+        api_config = st.secrets.get("api", {})
+        if isinstance(api_config, dict):
+            base_url = api_config.get("url", base_url)
     except Exception:
         pass
     return base_url.rstrip("/") + "/api/v1"
@@ -45,7 +48,7 @@ def _request(method: str, path: str, **kwargs) -> dict:
             if attempt < MAX_RETRIES - 1:
                 time.sleep(2 ** attempt)
             else:
-                raise APIError("Cannot connect to Neural Forge backend at localhost:8000. Is it running?")
+                raise APIError(f"Cannot connect to Neural Forge backend at {BASE_URL}. Check the deployed API URL.")
         except requests.exceptions.Timeout:
             if attempt < MAX_RETRIES - 1:
                 time.sleep(2 ** attempt)
