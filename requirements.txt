@@ -1,0 +1,16 @@
+# CNN Forge: one file for both services (Python 3.11 or 3.12 recommended).
+# Engine: NumPy only. No deep-learning framework is used anywhere.
+numpy>=1.26,<2.3
+fastapi>=0.111
+uvicorn[standard]>=0.29
+pydantic>=2.7
+python-multipart>=0.0.9
+streamlit>=1.35
+plotly>=5.20
+requests>=2.31
+pillow>=10.0
+# tests
+pytest>=8.0
+httpx>=0.27
+# optional: draw-a-digit canvas on the Results page
+# streamlit-drawable-canvas

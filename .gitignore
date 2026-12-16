@@ -4,3 +4,7 @@ __pycache__/
 *.py[cod]
 .env
 .streamlit/secrets.toml
+.pytest_cache/
+# runtime data
+backend/data_cache/
+backend/storage_data/

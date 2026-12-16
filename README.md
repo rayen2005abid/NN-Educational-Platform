@@ -1,169 +1,111 @@
-# Neural Forge — Backend
+# CNN Forge — a from-scratch CNN platform, played as a game
 
-Pure NumPy neural network platform backend. FastAPI + in-memory storage. No ML frameworks.
+Interactive educational platform to **design, train and visualize a Convolutional Neural Network implemented
+entirely in NumPy** (no PyTorch / TensorFlow / Keras / SciPy: every convolution, pooling layer, gradient and
+optimizer is hand-written). Built for the DL course project (submission 22 Jan 2027).
 
----
+* **Quest mode (game):** 7 realms with stories, restricted toolboxes, server-judged objectives, ⭐ ratings, XP, ranks,
+  achievements, discoveries and a leaderboard.
+* **Free Lab:** every dataset, block and optimizer unlocked, nothing hidden.
+* **Generic:** input height / width / channels and the number of classes are read from the dataset, never hard-coded.
 
-## Quick Start
+## Quick start
 
-### 1. Create a virtual environment
 ```bash
-cd neural_forge/backend
-python3 -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
-```
-
-### 2. Install dependencies
-```bash
+python -m venv .venv                      # Python 3.11 or 3.12 recommended
+.venv\Scripts\activate                    # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
+
+.\scripts\dev.ps1                         # Windows: API :8000 + UI :8501
+bash scripts/dev.sh                       # Linux / macOS / Codespaces
 ```
 
-### 3. Run the server
+or by hand, in two terminals:
+
 ```bash
-uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+cd backend && uvicorn server:app --port 8000      # API   (Swagger: http://localhost:8000/docs)
+cd ui      && streamlit run Forge.py              # UI    (http://localhost:8501)
 ```
 
-The API is now live at **http://localhost:8000**
+MNIST is downloaded once into `backend/data_cache/` (needs internet the first time). The synthetic `shapes`
+datasets need nothing. `FORGE_API_URL` points the UI to another backend (default `http://localhost:8000`).
 
----
+## Tests
 
-## Interactive Docs
-
-| URL | Description |
-|-----|-------------|
-| http://localhost:8000/docs | Swagger UI — try every endpoint |
-| http://localhost:8000/redoc | ReDoc documentation |
-| http://localhost:8000/health | Health check |
-
----
-
-## API Reference — `/api/v1`
-
-### Training
-| Method | Path | Description |
-|--------|------|-------------|
-| POST | `/train` | Full training run → TrainingResult |
-| POST | `/train/step` | Single epoch step (slow/interactive mode) |
-| POST | `/train/stop?session_id=...` | Stop active training |
-| GET  | `/train/status/{session_id}` | Poll training status |
-
-**Minimal train request:**
-```json
-POST /api/v1/train
-{
-  "session_id": "my-session-1",
-  "dataset": "xor",
-  "model_config": {
-    "hidden_layers": 2,
-    "neurons_per_layer": 8,
-    "activation": "relu",
-    "regularization": "none",
-    "reg_lambda": 0.001
-  },
-  "train_config": {
-    "learning_rate": 0.01,
-    "epochs": 100,
-    "batch_size": 32,
-    "slow_mode": false
-  }
-}
+```bash
+cd backend && python -m pytest -q          # 63 tests: gradient checks, shape rules, optimizers, API, quests, from-scratch guard
+cd ui      && python -m pytest tests -q    # UI smoke tests (backend must be running)
 ```
 
-### Datasets
-| Method | Path | Description |
-|--------|------|-------------|
-| GET  | `/datasets` | List all datasets |
-| POST | `/datasets/generate` | Generate + preview a dataset |
-| GET  | `/datasets/{name}/info` | Dataset description + failure mode |
+The backend suite includes **numerical gradient checks** (finite differences, float64) for every layer, for the whole
+network and for the fused softmax-cross-entropy shortcut. The same check is available in the UI
+(*Free Lab → Verify my backprop*).
 
-Available datasets: `linear`, `xor`, `noisy`, `imbalanced`
+## Project requirements → where they live
 
-### Experiments
-| Method | Path | Description |
-|--------|------|-------------|
-| GET  | `/experiments` | List predefined experiments |
-| POST | `/experiments/run` | Run both models, return comparison |
-
-Available experiment IDs:
-- `PERCEPTRON_VS_MLP_XOR`
-- `DEPTH_EXPERIMENT`
-- `REGULARIZATION_EXPERIMENT`
-
-### Progress
-| Method | Path | Description |
-|--------|------|-------------|
-| GET  | `/progress/{session_id}` | Full progress state |
-| POST | `/progress/validate-challenge` | Submit run for challenge |
-| POST | `/progress/reset` | Reset progress (dev) |
-
-### Replay
-| Method | Path | Description |
-|--------|------|-------------|
-| GET    | `/replay/{session_id}` | All runs + snapshots |
-| GET    | `/replay/{session_id}/{run_id}` | Single run with weights |
-| DELETE | `/replay/{session_id}` | Clear replay data |
-
----
+| Requirement | Implementation |
+|---|---|
+| Load / preprocess / split train-val-test | `backend/imgdata/datasets.py` (stratified, seeded; MNIST, shapes, shapes RGB, custom `.npz`) |
+| Generic input dims & #classes | `Sequential.from_blocks(blocks, input_shape, num_classes)`; output head auto-sized |
+| Conv (filters, kernel, stride, padding) | `backend/cnn/layers/conv2d.py` (im2col with slicing, hand-written backward) |
+| Max / Min / Avg pooling (window, stride) | `backend/cnn/layers/pooling.py` |
+| Flatten, Global Average Pooling | `backend/cnn/layers/flatten.py` |
+| Dense + Softmax output | `layers/dense.py`, `layers/activation.py` (Softmax), `losses.py` |
+| Activations | ReLU, LeakyReLU, Sigmoid, Tanh (`layers/activation.py`) |
+| Loss functions | cross-entropy (fused with softmax), MSE (`cnn/losses.py`) |
+| Weight / bias initialisation | He, Xavier, small-normal, zeros (`cnn/init.py`) |
+| **Dimension compatibility check** | `analyze_architecture()` — live in the builder, with fix hints |
+| GD, Momentum, RMSprop, Adam | `backend/cnn/optimizers.py` (+ optional L2 weight decay) |
+| Hyper-parameters | lr, batch, epochs, seed, init, weight decay, optimizer-specific (β, ρ, ε, momentum) |
+| Visualize architecture, filters, feature/activation maps, tensor dims, params per layer | builder diagram, *Inspector* page, per-layer table (shapes, params, MACs, receptive field) |
+| Train/evaluate, curves, confusion matrix, predict new image | *Results & Predict* page (test set, upload, optional canvas) |
+| Modify → retrain → compare (accuracy, loss, convergence, overfitting, time) | *Experiments* page: one factor varied, everything else identical; CSV/Markdown export for the report |
 
 ## Architecture
 
 ```
-neural_forge/backend/
-├── main.py                     ← FastAPI app, CORS, routers
-├── requirements.txt
-├── routers/                    ← HTTP layer (thin, delegates to core)
-│   ├── training.py
-│   ├── datasets.py
-│   ├── experiments.py
-│   ├── progress.py
-│   └── replay.py
-├── core/                       ← Pure NumPy ML engine
-│   ├── neural_net.py           ← Variable-depth network, Xavier init
-│   ├── activations.py          ← sigmoid, relu, tanh, linear
-│   ├── losses.py               ← BCE, MSE, categorical CE
-│   ├── regularization.py       ← L1, L2, none
-│   ├── optimizer.py            ← SGD + momentum + grad clipping
-│   └── trainer.py              ← Full epoch loop, snapshot emission
-├── data/                       ← Dataset generation + preprocessing
-│   ├── datasets.py             ← linear, xor, noisy, imbalanced
-│   ├── splitter.py             ← Train/test split (stratified option)
-│   └── normalizer.py           ← Zero-mean unit-variance, no leakage
-├── analysis/                   ← Post-training analysis
-│   ├── metrics.py              ← accuracy, F1, precision, recall, gap, CM
-│   ├── failure_detector.py     ← Overfitting, underfitting, diverge, stall
-│   ├── boundary_computer.py    ← 100×100 mesh decision boundary
-│   └── explainer.py            ← FailureReport → ExplanationCards
-├── progression/                ← Gamification layer
-│   ├── level_manager.py        ← 6 levels with challenges + rewards
-│   ├── challenge_validator.py  ← Strict gate + partial credit
-│   └── experiment_configs.py   ← 3 predefined locked experiments
-├── storage/                    ← In-memory stores (thread-safe)
-│   ├── session_store.py        ← Model weights + training state
-│   ├── replay_store.py         ← Epoch snapshots per run
-│   └── progress_store.py       ← XP, level, unlocked features
-└── models/                     ← Pydantic schemas
-    ├── schemas.py              ← Request models
-    └── responses.py            ← Response models
+backend/                      FastAPI service (python -m uvicorn server:app)
+  cnn/                        THE FROM-SCRATCH ENGINE (NumPy only)
+    layers/                   conv2d, pooling, flatten/GAP, dense, activations+softmax
+    model.py                  block specs → validated Sequential; shape/params/MACs/receptive-field analysis
+    losses.py optimizers.py init.py trainer.py gradcheck.py utils.py (im2col / col2im)
+  imgdata/                    datasets, splits, MNIST loader
+  jobs/                       background training jobs (live progress, stop), run summaries
+  game/                       quests, evaluation, XP/ranks/achievements (JSON persistence)
+  experiments/                one-factor-at-a-time config transformer
+  api/                        HTTP routes (catalog, training, inspection, game, experiments)
+  tests/                      pytest suite
+ui/                           Streamlit app (Forge.py + pages/), lib/ shared components
+scripts/                      dev launchers
 ```
 
----
+Training runs in a background thread; the UI polls `/train/{id}` for live curves and can stop it. Quests are judged
+server-side from the real metrics of the finished run (the browser cannot fake a score).
 
-## Game Levels
+### Legacy code
 
-| Level | Name | Dataset | Challenge |
-|-------|------|---------|-----------|
-| 1 | The Perceptron Forge | linear | train_acc > 85% |
-| 2 | The XOR Crucible | xor | test_acc > 90% |
-| 3 | Depth Trials | xor | accuracy_gain > 10% vs baseline |
-| 4 | The Overfit Arena | noisy | train/test gap < 5% |
-| 5 | The Architect Chamber | imbalanced | F1 > 0.88 |
-| 6 | The Duel | player choice | beat opponent on acc AND F1 |
+`backend/{core,analysis,progression,routers,storage,models,data,main.py}` and `frontend/` are the previous
+"Neural Forge" **MLP** platform (2-D toy data). They are kept untouched for reference and are not used by the CNN
+platform; they can be removed once the team agrees.
 
----
+## Quests
 
-## Notes
+| # | Quest | Teaches | Objective (⭐ tiers) |
+|---|---|---|---|
+| 1 | The Awakening | flatten, dense, softmax | test accuracy 60 / 72 / 82 % (dense only) |
+| 2 | Convolution Crucible | convolution, weight sharing | 70 / 80 / 88 % with ≥ 1 conv |
+| 3 | Pooling Trials | max / avg / min pooling, GAP | ≥ 85 % with ≤ 3000 / 1500 / 900 parameters |
+| 4 | Optimizer Arena | GD vs Momentum vs RMSprop vs Adam | val loss ≤ 0.9 / 0.5 / 0.3 in 3 epochs (fixed net) |
+| 5 | Overfit Arena | overfitting, weight decay | 60 / 70 / 78 % with only 90 images, gap ≤ 18 pts |
+| 6 | Realm of Colour | channels, initialisation | 80 / 90 / 95 % on 3-channel images |
+| 7 | Digit Citadel (boss) | MNIST, capacity | 88 / 93 / 96 % with ≤ 20 000 parameters, 6 epochs |
 
-- **No database** — all state is in-memory. Restart resets all sessions.
-- **No ML frameworks** — NumPy only. All backprop implemented by hand.
-- **Session IDs** — pass any string as `session_id`; sessions are auto-created.
-- **Boundary data** uses 80×80 resolution (adjustable) for API response size.
+Free mode (Forge Gate toggle) unlocks every quest instantly; the Free Lab is always fully open.
+
+## Configuration
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `FORGE_API_URL` | `http://localhost:8000` | backend URL used by the UI |
+| `FORGE_CORS_ORIGINS` | `http://localhost:8501,http://127.0.0.1:8501` | allowed browser origins |
+| `FORGE_PROGRESS_FILE` | `backend/storage_data/progress.json` | player progress store |
