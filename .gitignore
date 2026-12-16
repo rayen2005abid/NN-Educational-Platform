@@ -8,3 +8,6 @@ __pycache__/
 # runtime data
 backend/data_cache/
 backend/storage_data/
+
+# local run artefacts
+docs/*.log
