@@ -21,6 +21,7 @@ def watch(job_id: str, title: str = "Training") -> Dict[str, Any]:
     log = st.empty()
     lines = []
     seen = 0
+    draws = 0        # unique widget key per redraw (polling can repeat the same epoch/state)
     while True:
         s = api.job(job_id)
         h = s["history"]
@@ -42,7 +43,9 @@ def watch(job_id: str, title: str = "Training") -> Dict[str, Any]:
     <div class="hp"><div style="width:{enemy * 100:.0f}%;background:linear-gradient(90deg,#ef4444,#ff6b2b)"></div></div></div>
  </div></div>""", unsafe_allow_html=True)
         if done_epochs:
-            chart.plotly_chart(charts.learning_curves({"run": h}), use_container_width=True, key=f"live_{job_id}_{done_epochs}_{s['state']}")
+            draws += 1
+            chart.plotly_chart(charts.learning_curves({"run": h}), use_container_width=True,
+                               key=f"live_{job_id}_{draws}")
         while seen < done_epochs:
             lines.append(f"epoch {h['epoch'][seen]:>2}  train {h['train_acc'][seen]:.1%}  val {h['val_acc'][seen]:.1%}  "
                          f"loss {h['train_loss'][seen]:.3f}→{h['val_loss'][seen]:.3f}  ({h['time'][seen]:.1f}s)")

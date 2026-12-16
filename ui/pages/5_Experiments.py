@@ -92,7 +92,9 @@ try:
     if eid:
         st.divider()
         slot = st.empty()
+        draws = 0
         while True:
+            draws += 1
             exp = api.experiment(eid)
             with slot.container():
                 st.markdown(f"#### Results — {exp['title']}")
@@ -101,7 +103,7 @@ try:
                 hist = {r["label"]: r["history"] for r in exp["runs"] if r["history"]["epoch"]}
                 if hist:
                     st.plotly_chart(charts.learning_curves(hist, show_train=False), use_container_width=True,
-                                    key=f"exp_{eid}_{int(time.time() * 10)}")
+                                    key=f"exp_{eid}_{draws}")
             if exp["finished"]:
                 break
             time.sleep(0.8)
