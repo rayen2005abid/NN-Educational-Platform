@@ -91,3 +91,20 @@ KERNELS = {
     "Blur (box)": [[1 / 9] * 3] * 3,
     "Sharpen": [[0, -1, 0], [-1, 5, -1], [0, -1, 0]],
 }
+
+
+# Words whispered to the Codex (easter egg): lower-case word -> (title, text)
+SECRETS = {
+    "backprop": ("The Secret of Backprop", "It is just the chain rule, applied patiently from the loss back to every weight. "
+                 "Nothing more. Nothing less. That patience is the whole trick."),
+    "gradient": ("The Hiker's Parable", "Descending a foggy mountain, you only feel the slope under your feet. "
+                 "You step downhill, again and again. That is gradient descent."),
+    "relu": ("Rectified Truth", "max(0, x): the cheapest non-linearity ever invented, and the reason deep nets became trainable."),
+    "overfit": ("The Tale of the Parrot", "A network that memorises the training set is a parrot, not a student. "
+                "Test it on a sentence it has never heard."),
+    "lenet": ("1998", "A tiny convolutional network read millions of bank cheques. You are building its grandchild."),
+    "42": ("The Ultimate Answer", "The question remains unknown, but the seed is 42."),
+    "duck": ("🦆", "Quack. (Explaining your code to the duck found the bug. As usual.)"),
+    "turing": ("Can Machines Think?", "Turing swapped that question for a game. You swapped it for a confusion matrix."),
+    "hello": ("Hello, World", "print('Hello, Forge!')  # the first program of every pilot"),
+}

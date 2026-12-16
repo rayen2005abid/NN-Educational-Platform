@@ -79,12 +79,20 @@ and master the machinery of deep learning.</div>""", unsafe_allow_html=True)
             st.rerun()
 
     st.markdown("### 🏅 Achievements")
-    ach = view["achievements"]
+    ach = view["achievements"] + view.get("secrets_earned", [])
     cols = st.columns(5)
     for i, a in enumerate(ach):
         cols[i % 5].markdown(f'<div class="ach {"" if a["earned"] else "off"}"><div class="ic">{a["icon"]}</div>'
                              f'<b>{theme.esc(a["name"])}</b><div class="muted" style="font-size:.72rem">{theme.esc(a["desc"])}</div></div>',
                              unsafe_allow_html=True)
+    left = view.get("secrets_remaining", 0)
+    if left:
+        st.caption(f"🕵️ {left} hidden achievement{'s' if left > 1 else ''} still waiting to be found… "
+                   "the Forge rewards the curious.")
+    if view["player"].get("pioneer"):
+        pn = view["player"]["pioneer"]
+        st.markdown(f'<div class="card glow" style="--accent:#a78bfa">🪪 <b>{theme.esc(pn["title"])}</b>'
+                    f'<div class="muted">{theme.esc(pn["blurb"])}</div></div>', unsafe_allow_html=True)
     st.markdown(f"### 🧭 Discoveries — {len(view['discoveries'])}/{view['total_discoveries']}")
     st.caption("Every new block type, optimizer and dataset you try for the first time earns +10 XP.")
     st.markdown("".join(theme.pill(d.replace(":", " · "), "ok") for d in view["discoveries"]) or

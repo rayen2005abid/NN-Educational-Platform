@@ -30,6 +30,17 @@ def player(name: str):
     return json_safe(d)
 
 
+@router.post("/secret")
+def secret(body: Dict[str, Any] = Body(...)):
+    """Client-side easter eggs report here (the Konami code, words whispered to the Codex)."""
+    return json_safe(progress.record_secret(body.get("player", "guest"), str(body.get("code", ""))))
+
+
+@router.get("/teapot", include_in_schema=False)
+def teapot():
+    raise HTTPException(418, "I'm a teapot. I cannot brew coffee, but I can forge a CNN. ☕")
+
+
 @router.post("/free-mode")
 def free_mode(body: Dict[str, Any] = Body(...)):
     progress.set_free_mode(body.get("player", "guest"), bool(body.get("on")))

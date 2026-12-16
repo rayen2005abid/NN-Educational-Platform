@@ -97,6 +97,10 @@ def player_view(name: str) -> Dict[str, Any]:
     return _call("GET", "/game/player", params={"name": name})
 
 
+def secret(player: str, code: str) -> Dict[str, Any]:
+    return _call("POST", "/game/secret", json={"player": player, "code": code})
+
+
 def set_free_mode(player: str, on: bool) -> None:
     _call("POST", "/game/free-mode", json={"player": player, "on": on})
 

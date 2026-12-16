@@ -27,6 +27,7 @@ h1,h2,h3 { letter-spacing:.02em; }
 .pill.gold { border-color:#facc1566; color:#facc15; }
 .hero { background:linear-gradient(120deg,#0e1a3a,#1a1040 60%,#2a0f1c); border:1px solid #25365f; border-radius:18px;
   padding:22px 26px; margin-bottom:14px; position:relative; overflow:hidden; }
+.hero .hero-ic { -webkit-text-fill-color:initial; background:none; margin-right:4px; }
 .hero:after { content:""; position:absolute; inset:0; background:repeating-linear-gradient(0deg,#ffffff06 0 1px,transparent 1px 4px); pointer-events:none; }
 .hero h1 { margin:0; font-size:2rem; background:linear-gradient(90deg,#00f5ff,#8b5cf6,#ff6b2b); -webkit-background-clip:text;
   -webkit-text-fill-color:transparent; }
@@ -86,7 +87,13 @@ def xp_header(view: Dict[str, Any]) -> None:
 
 
 def hero(title: str, subtitle: str) -> None:
-    st.markdown(f'<div class="hero"><h1>{esc(title)}</h1><div class="muted" style="margin-top:6px">{esc(subtitle)}</div></div>',
+    # A leading emoji is rendered outside the gradient-clipped text, otherwise it becomes a flat silhouette.
+    icon, _, rest = title.partition(" ")
+    if icon and not icon[0].isascii() and rest:
+        head = f'<span class="hero-ic">{esc(icon)}</span> {esc(rest)}'
+    else:
+        head = esc(title)
+    st.markdown(f'<div class="hero"><h1>{head}</h1><div class="muted" style="margin-top:6px">{esc(subtitle)}</div></div>',
                 unsafe_allow_html=True)
 
 

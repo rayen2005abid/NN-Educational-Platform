@@ -32,7 +32,7 @@ def _worker(exp: Dict[str, Any]) -> None:
                 job.stop_flag.set()
             time.sleep(0.2)
         if job.summary is not None and job.state == "done":
-            progress.record_run(exp["player"], job.summary)
+            progress.record_run(exp["player"], job.summary, job.label)
     exp["finished"] = True
 
 

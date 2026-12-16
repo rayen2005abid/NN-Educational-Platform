@@ -3,7 +3,7 @@ from typing import Any, Dict, Optional
 
 import streamlit as st
 
-from . import api, theme
+from . import api, eggs, theme
 
 
 def page_setup(title: str, icon: str, require_pilot: bool = True) -> Optional[str]:
@@ -14,6 +14,7 @@ def page_setup(title: str, icon: str, require_pilot: bool = True) -> Optional[st
         st.session_state["pilot"] = pilot
         st.query_params["pilot"] = pilot
     _sidebar()
+    eggs.install(pilot)
     if require_pilot and not pilot:
         theme.hero("CNN FORGE", "Choose a pilot name at the Forge Gate to begin.")
         st.page_link("Forge.py", label="Go to the Forge Gate", icon="🏛️")

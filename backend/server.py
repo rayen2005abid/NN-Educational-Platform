@@ -33,7 +33,8 @@ for r in (catalog.router, training.router, inspection.router, inspection.demo, g
 
 @app.get("/health", tags=["health"])
 def health():
-    return {"status": "ok", "service": "cnn-forge", "version": app.version}
+    return {"status": "ok", "service": "cnn-forge", "version": app.version,
+            "motto": "Every gradient is hand-made. (Try /api/v1/game/teapot.)"}
 
 
 @app.exception_handler(Exception)

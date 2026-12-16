@@ -33,7 +33,7 @@ def _finish_hook(player: str, level: Optional[Dict[str, Any]]):
     def hook(job: Job):
         if job.summary is None or job.state != "done":
             return
-        awards = progress.record_run(player, job.summary)
+        awards = progress.record_run(player, job.summary, job.label)
         job.awards = {"run": awards}
         if level is not None:
             ev = evaluate_level(level, job.summary)

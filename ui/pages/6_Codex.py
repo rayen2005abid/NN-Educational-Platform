@@ -18,6 +18,24 @@ try:
                 for tex in c["latex"]:
                     st.latex(tex)
 
+        st.markdown("---")
+        word = st.text_input("🗝️ Whisper a word to the Codex…", key="whisper", placeholder="…if you dare",
+                             label_visibility="collapsed").strip().lower()
+        if word:
+            if word in content.SECRETS:
+                title, body = content.SECRETS[word]
+                st.markdown(f'<div class="card pop glow" style="--accent:#a78bfa"><b>{theme.esc(title)}</b>'
+                            f'<div class="muted">{theme.esc(body)}</div></div>', unsafe_allow_html=True)
+                if pilot and not st.session_state.get("_whispered"):
+                    st.session_state["_whispered"] = True
+                    try:
+                        r = api.secret(pilot, "whisper")
+                        theme.celebrate_achievements(r["new_achievements"])
+                    except api.ApiError:
+                        pass
+            else:
+                st.caption("The Codex stays silent. Try a word from the lessons… or a name you admire.")
+
     with t2:
         st.markdown("Pick an image and a kernel. The numbers below are computed by **the platform's own Conv2D / Pool "
                     "layers**, not by a library.")

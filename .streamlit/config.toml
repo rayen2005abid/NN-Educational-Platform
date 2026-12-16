@@ -1,0 +1,14 @@
+# Dark "forge" base theme: the custom CSS in ui/lib/theme.py refines it, but the base must be dark
+# so that every native Streamlit widget (labels, sidebar, header, inputs) has readable contrast.
+[theme]
+base = "dark"
+primaryColor = "#22d3ee"
+backgroundColor = "#0a0f1e"
+secondaryBackgroundColor = "#0d1424"
+textColor = "#e2e8f0"
+
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false
