@@ -1,0 +1,16 @@
+# Render blueprint for the CNN Forge API (the Streamlit UI is deployed on Streamlit Community Cloud).
+# Training runs in background threads with in-memory job state, so keep exactly ONE worker/instance.
+services:
+  - type: web
+    name: cnn-forge-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-api.txt
+    startCommand: cd backend && uvicorn server:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      # Not needed for the Streamlit UI (it calls the API server-side); only for browser clients.
+      - key: FORGE_CORS_ORIGINS
+        value: http://localhost:8501

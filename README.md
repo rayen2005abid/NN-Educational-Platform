@@ -102,6 +102,14 @@ platform; they can be removed once the team agrees.
 
 Free mode (Forge Gate toggle) unlocks every quest instantly; the Free Lab is always fully open.
 
+## Deployment
+
+* **API → Render** (long-running service; Vercel/serverless cannot run background training): connect the repo, Render reads
+  `render.yaml` (build `pip install -r requirements-api.txt`, start `cd backend && uvicorn server:app --workers 1`).
+  Keep a single instance: job state is in memory. Player progress is a JSON file and is lost on redeploy on the free tier.
+* **UI → Streamlit Community Cloud**: main file `ui/Forge.py`, dependencies `ui/requirements.txt`, and set the secret/env
+  `FORGE_API_URL=https://<your-service>.onrender.com`.
+
 ## Configuration
 
 | Variable | Default | Meaning |

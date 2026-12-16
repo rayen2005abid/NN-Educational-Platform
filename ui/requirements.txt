@@ -1,0 +1,6 @@
+# Streamlit Community Cloud: main file ui/Forge.py, secret/env FORGE_API_URL=https://<your-render-url>
+streamlit>=1.35
+plotly>=5.20
+requests>=2.31
+pillow>=10.0
+numpy>=1.26,<2.3

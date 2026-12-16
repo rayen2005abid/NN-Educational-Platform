@@ -1,0 +1,6 @@
+# Runtime dependencies of the API only (used by render.yaml). The engine itself needs just NumPy.
+numpy>=1.26,<2.3
+fastapi>=0.111
+uvicorn[standard]>=0.29
+pydantic>=2.7
+python-multipart>=0.0.9
